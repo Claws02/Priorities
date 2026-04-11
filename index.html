@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Priorities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── Reset & base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Kill ALL highlight/selection on interactive elements */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+input, textarea { user-select: text; }
+
+:root {
+  --bg:       #09090b;
+  --bg2:      #111113;
+  --surface:  #18181c;
+  --surface2: #1e1e24;
+  --surface3: #26262e;
+  --border:   #2a2a35;
+  --border2:  #363645;
+  --accent:   #f5c842;
+  --accent-d: #c9a030;
+  --red:      #ff5c5c;
+  --green:    #4ade80;
+  --blue:     #60a5fa;
+  --purple:   #a78bfa;
+  --text:     #f1f1f3;
+  --text2:    #a0a0b0;
+  --text3:    #606070;
+  --radius:   16px;
+  --radius-sm:10px;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px 60px;
+  /* Subtle noise texture */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 10%, #f5c84208 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, #4ade8006 0%, transparent 60%);
+}
+
+#root { width: 100%; max-width: 460px; }
+
+/* ── Screens ─────────────────────────────────────────────────────────── */
+.screen { display: none; animation: fadeUp .25s ease both; }
+.screen.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Typography ──────────────────────────────────────────────────────── */
+.title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 18vw, 96px);
+  letter-spacing: 4px;
+  line-height: .92;
+  color: var(--accent);
+  /* Gold shimmer */
+  background: linear-gradient(135deg, #f5c842 0%, #fde68a 45%, #c9a030 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.subtitle {
+  font-size: 14px;
+  color: var(--text2);
+  margin-top: 6px;
+  letter-spacing: .2px;
+}
+.h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 1.5px;
+  color: var(--text);
+}
+.h3 {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+.muted { color: var(--text2); font-size: 14px; line-height: 1.5; }
+
+/* ── Card ────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #ffffff04 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ── Input ───────────────────────────────────────────────────────────── */
+.inp {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 13px 15px;
+  outline: none;
+  transition: border-color .2s;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.inp:focus { border-color: var(--accent); }
+.inp::placeholder { color: var(--text3); font-weight: 400; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 15px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: transform .12s, filter .12s;
+  outline: none;
+  margin-top: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(.96); filter: brightness(.92); }
+.btn-primary {
+  background: linear-gradient(135deg, #f5c842, #f0b429);
+  color: #0a0a0b;
+  box-shadow: 0 4px 20px #f5c84230;
+}
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text3);
+  border: 1.5px solid var(--border);
+}
+.btn-sm {
+  display: inline-block;
+  width: auto;
+  padding: 10px 18px;
+  font-size: 15px;
+  margin-top: 0;
+  border-radius: 8px;
+}
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: var(--surface3);
+  color: var(--text3);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.btn-icon:active { background: var(--border2); color: var(--text); }
+
+/* ── Badge ───────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.badge-yellow { background: #f5c84218; color: var(--accent); border: 1px solid #f5c84238; }
+.badge-green  { background: #4ade8018; color: var(--green);  border: 1px solid #4ade8038; }
+.badge-red    { background: #ff5c5c18; color: var(--red);    border: 1px solid #ff5c5c38; }
+.badge-blue   { background: #60a5fa18; color: var(--blue);   border: 1px solid #60a5fa38; }
+
+/* ── Divider ─────────────────────────────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+/* ── Avatar ──────────────────────────────────────────────────────────── */
+.avatar {
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+/* ── Player rows ─────────────────────────────────────────────────────── */
+.p-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.p-row:last-child { border-bottom: none; }
+
+/* ── Noun cards ──────────────────────────────────────────────────────── */
+.noun-card {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 9px;
+  cursor: grab;
+  touch-action: none;
+  /* Grow + shadow on active */
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s, border-color .18s, background .18s;
+  position: relative;
+  overflow: hidden;
+}
+.noun-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #ffffff04 0%, transparent 50%);
+  pointer-events: none;
+}
+.noun-card.is-dragging {
+  transform: scale(1.045);
+  box-shadow: 0 12px 36px #00000060, 0 0 0 2px var(--accent);
+  border-color: var(--accent);
+  background: var(--surface3);
+  z-index: 10;
+  cursor: grabbing;
+}
+.noun-card.drag-target {
+  border-color: var(--green);
+  background: #4ade8009;
+}
+.noun-rank {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  color: var(--accent);
+  min-width: 24px;
+  text-align: center;
+  line-height: 1;
+}
+.noun-text { font-size: 17px; font-weight: 500; flex: 1; }
+.drag-handle { color: var(--text3); font-size: 18px; flex-shrink: 0; }
+
+/* ── Reveal rows ─────────────────────────────────────────────────────── */
+.rev-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 7px;
+}
+
+/* ── Leaderboard ─────────────────────────────────────────────────────── */
+.lb-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-rank {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  min-width: 28px;
+  color: var(--text3);
+}
+.lb-rank.gold { color: var(--accent); }
+.lb-score {
+  margin-left: auto;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  color: var(--accent);
+}
+
+/* ── Pill / status ───────────────────────────────────────────────────── */
+.pill {
+  text-align: center;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text3);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+/* ── Cover screen ────────────────────────────────────────────────────── */
+.cover-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.cover-icon {
+  font-size: 52px;
+  margin-bottom: 16px;
+  display: block;
+}
+.cover-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 2px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.cover-sub { color: var(--text2); font-size: 15px; line-height: 1.5; margin-bottom: 28px; }
+
+/* ── Round pip track ─────────────────────────────────────────────────── */
+.round-track {
+  display: flex; gap: 6px; margin-bottom: 18px; align-items: center;
+}
+.round-pip {
+  height: 4px; flex: 1; border-radius: 4px;
+  background: var(--border2);
+  transition: background .3s;
+}
+.round-pip.done  { background: var(--accent); }
+.round-pip.active { background: var(--accent); opacity: .45; }
+
+/* ── Score big ───────────────────────────────────────────────────────── */
+.score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+/* ── Error ───────────────────────────────────────────────────────────── */
+.err { color: var(--red); font-size: 13px; margin-top: 7px; }
+
+/* ── Utilities ───────────────────────────────────────────────────────── */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap8  { gap: 8px; }
+.gap10 { gap: 10px; }
+.gap12 { gap: 12px; }
+.mt4  { margin-top: 4px; }
+.mt8  { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt20 { margin-top: 20px; }
+.mb4  { margin-bottom: 4px; }
+.mb8  { margin-bottom: 8px; }
+.mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+.center { text-align: center; }
+.bold { font-weight: 700; }
+.f1 { flex: 1; }
+
+/* ── Haptic keyframe (CSS fallback visual) ───────────────────────────── */
+@keyframes haptic {
+  0%,100% { transform: scale(1.045); }
+  25%      { transform: scale(1.045) translateX(-2px); }
+  75%      { transform: scale(1.045) translateX(2px); }
+}
+.noun-card.is-dragging { animation: haptic .25s ease; }
+
+/* ── Confetti dots on final ──────────────────────────────────────────── */
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
+}
+.confetti-dot {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  animation: confettiFall 1.4s ease-in both;
+  pointer-events: none;
+  z-index: 100;
+}
+</style>
+</head>
+
+<body>
+<div id="root">
+
+  <!-- ── SETUP ──────────────────────────────────────────────────────── -->
+  <div id="s-setup" class="screen active">
+    <div class="center mb20">
+      <div class="title">PRIORI<br>TIES</div>
+      <div class="subtitle">Rank 5 nouns. See if your friends know you.</div>
+    </div>
+
+    <div class="card">
+      <div class="h3">Players</div>
+      <div class="flex gap8">
+        <input id="inp-name" class="inp" placeholder="Add a player name…" maxlength="18" autocomplete="off" autocorrect="off" spellcheck="false"/>
+        <button class="btn btn-primary btn-sm" onclick="addPlayer()">Add</button>
+      </div>
+      <div id="name-err" class="err" style="display:none"></div>
+      <div id="player-list" class="mt12"></div>
+    </div>
+
+    <button class="btn btn-primary" id="start-btn" onclick="startGame()" disabled>
+      Add at least 2 players
+    </button>
+  </div>
+
+  <!-- ── COVER: RANKER ─────────────────────────────────────────────── -->
+  <div id="s-cover-ranker" class="screen">
+    <div class="cover-card">
+      <span class="cover-icon">🤫</span>
+      <div class="cover-title" id="cover-ranker-title"></div>
+      <div class="cover-sub" id="cover-ranker-sub"></div>
+      <button class="btn btn-primary" id="cover-ranker-btn" onclick="goRanking()"></button>
+    </div>
+  </div>
+
+  <!-- ── RANKING ───────────────────────────────────────────────────── -->
+  <div id="s-ranking" class="screen">
+    <div id="rank-round-track" class="round-track"></div>
+    <div class="flex items-center gap10 mb12">
+      <div class="h2">Your Ranking</div>
+      <span class="badge badge-yellow">Ranker</span>
+    </div>
+    <div class="card">
+      <div class="muted mb12">Drag to reorder — #1 is your top priority. Only you see this!</div>
+      <div id="rank-list"></div>
+      <button class="btn btn-primary mt12" onclick="submitRanking()">Lock In & Pass Device →</button>
+    </div>
+  </div>
+
+  <!-- ── COVER: GUESSER ────────────────────────────────────────────── -->
+  <div id="s-cover-guesser" class="screen">
+    <div class="cover-card">
+      <span class="cover-icon">🤔</span>
+      <div class="cover-title" id="cover-guess-title"></div>
+      <div class="cover-sub" id="cover-guess-sub"></div>
+      <button class="btn btn-primary" id="cover-guess-btn" onclick="goGuessing()"></button>
+    </div>
+  </div>
+
+  <!-- ── GUESSING ──────────────────────────────────────────────────── -->
+  <div id="s-guessing" class="screen">
+    <div id="guess-round-track" class="round-track"></div>
+    <div class="flex items-center gap10 mb12">
+      <div class="h2">Your Guess</div>
+      <span class="badge badge-green">Guesser</span>
+    </div>
+    <div class="card">
+      <div class="muted mb12">How did <strong id="guess-ranker-name" style="color:var(--text)"></strong> rank these?</div>
+      <div id="guess-list"></div>
+      <button class="btn btn-primary mt12" onclick="submitGuess()">Submit & Pass Device →</button>
+    </div>
+  </div>
+
+  <!-- ── REVEAL ────────────────────────────────────────────────────── -->
+  <div id="s-reveal" class="screen">
+    <div id="rev-round-track" class="round-track"></div>
+    <div class="h2 mb4">Reveal</div>
+    <div class="muted mb16">Round <span id="rev-round-num"></span> · Ranker: <strong id="rev-ranker-name" style="color:var(--text)"></strong></div>
+
+    <div class="card">
+      <div class="h3">✦ Correct Ranking</div>
+      <div id="rev-correct"></div>
+    </div>
+
+    <div class="card">
+      <div class="h3">All Guesses</div>
+      <div id="rev-guesses"></div>
+    </div>
+
+    <div class="card">
+      <div class="h3">Scores After Round <span id="rev-scores-round"></span></div>
+      <div id="rev-scores"></div>
+    </div>
+
+    <button class="btn btn-primary" id="rev-next-btn" onclick="goNextRound()"></button>
+  </div>
+
+  <!-- ── FINAL ─────────────────────────────────────────────────────── -->
+  <div id="s-final" class="screen">
+    <div class="center mb20">
+      <div class="title" style="font-size:clamp(72px,18vw,104px)">GAME<br>OVER</div>
+    </div>
+    <div class="card">
+      <div class="h3">🏆 Final Scores</div>
+      <div id="final-lb"></div>
+    </div>
+    <button class="btn btn-primary" onclick="playAgain()">Play Again</button>
+    <button class="btn btn-ghost" onclick="resetGame()">Change Players</button>
+  </div>
+
+</div><!-- /root -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let players = [];       // [{name}]
+let scores  = {};       // {name: totalScore}
+let round   = 0;        // index into players (who is ranker)
+let nouns   = [];
+let rankerAnswer = [];
+let guesses = {};       // {name: [nouns]}
+let roundScores = {};   // {name: pts}
+let currentGuesserIdx = 0;
+let myOrder = [];
+let dragSrcIdx = null;
+
+// ── Noun bank ──────────────────────────────────────────────────────────
+const NOUN_BANK = [
+  "Pizza","Nap","Money","Dogs","Rain","Tacos","Netflix","Hiking","Coffee","Books",
+  "Music","Travel","Sleep","Cats","Fame","Family","Friends","Sunsets","Beaches","Mountains",
+  "Cars","Fashion","Cooking","Gaming","Sunscreen","Birthdays","Libraries","Concerts","Museums","Gyms",
+  "Chocolate","Cheese","Silence","Parties","Camping","Shopping","Fishing","Boxing","Yoga","Sushi",
+  "Avocado","Airports","Treadmills","Mondays","Fireworks","Stargazing","Thunderstorms","Board Games","Hot Tubs","Rollercoasters"
+];
+
+const AVATAR_COLORS = ["#f5c842","#ff5c5c","#4ade80","#a78bfa","#f97316","#60a5fa","#fb7185","#34d399"];
+
+function avatarColor(name="") {
+  let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))&0xffff;
+  return AVATAR_COLORS[h%AVATAR_COLORS.length];
+}
+function getNouns() {
+  const pool=[...NOUN_BANK], res=[];
+  for(let i=0;i<5;i++){const x=Math.floor(Math.random()*pool.length);res.push(pool.splice(x,1)[0]);}
+  return res;
+}
+function scoreGuess(answer, guess) {
+  return answer.reduce((p,n,i)=>p+(guess[i]===n?1:0), 0);
+}
+function makeAvatar(name, size=34) {
+  const c=avatarColor(name);
+  const fs=Math.round(size*.42);
+  return `<div class="avatar" style="width:${size}px;height:${size}px;background:${c}22;color:${c};font-size:${fs}px">${(name||"?")[0].toUpperCase()}</div>`;
+}
+function makeBadge(label, variant="yellow") {
+  return `<span class="badge badge-${variant}">${label}</span>`;
+}
+
+// ── Screen switch ──────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+  });
+  const el = document.getElementById('s-'+id);
+  el.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── Round pip track ────────────────────────────────────────────────────
+function renderTrack(containerId) {
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = players.map((_,i)=>{
+    const cls = i<round?'done':i===round?'active':'';
+    return `<div class="round-pip ${cls}"></div>`;
+  }).join('');
+}
+
+// ── Setup ──────────────────────────────────────────────────────────────
+function addPlayer() {
+  const inp  = document.getElementById('inp-name');
+  const err  = document.getElementById('name-err');
+  const name = inp.value.trim();
+  if(!name){ showErr(err,'Enter a name.'); return; }
+  if(players.find(p=>p.name.toLowerCase()===name.toLowerCase())){ showErr(err,'Name already used.'); return; }
+  if(players.length>=8){ showErr(err,'Max 8 players.'); return; }
+  err.style.display='none';
+  players.push({name});
+  scores[name]=0;
+  inp.value='';
+  inp.focus();
+  renderPlayerList();
+  updateStartBtn();
+}
+
+function removePlayer(name) {
+  players = players.filter(p=>p.name!==name);
+  delete scores[name];
+  renderPlayerList();
+  updateStartBtn();
+}
+
+function showErr(el, msg){ el.textContent=msg; el.style.display='block'; }
+
+function renderPlayerList() {
+  const el = document.getElementById('player-list');
+  if(!players.length){ el.innerHTML=''; return; }
+  el.innerHTML = players.map((p,i)=>`
+    <div class="p-row">
+      ${makeAvatar(p.name)}
+      <span class="f1" style="font-weight:500">${p.name}</span>
+      <button class="btn-icon" onclick="removePlayer('${p.name.replace(/'/g,"\\'")}')">✕</button>
+    </div>`).join('');
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('start-btn');
+  if(players.length>=2){
+    btn.disabled=false;
+    btn.textContent='Start Game →';
+  } else {
+    btn.disabled=true;
+    btn.textContent=`Add ${2-players.length} more player${players.length===1?'':'s'} to start`;
+  }
+}
+
+document.getElementById('inp-name').addEventListener('keydown', e=>{ if(e.key==='Enter') addPlayer(); });
+
+// ── Start ──────────────────────────────────────────────────────────────
+function startGame() {
+  if(players.length<2) return;
+  round=0; guesses={}; roundScores={}; currentGuesserIdx=0;
+  nouns=getNouns(); myOrder=[...nouns];
+  showCoverRanker();
+}
+
+// ── Cover: Ranker ──────────────────────────────────────────────────────
+function showCoverRanker() {
+  const ranker = players[round];
+  document.getElementById('cover-ranker-title').textContent = `Pass to ${ranker.name}`;
+  document.getElementById('cover-ranker-sub').textContent   = "It's your turn to rank the 5 nouns. Don't show anyone your screen!";
+  document.getElementById('cover-ranker-btn').textContent   = `I'm ${ranker.name} — I'm Ready`;
+  show('cover-ranker');
+}
+
+function goRanking() {
+  myOrder=[...nouns];
+  renderNounList('rank-list', myOrder);
+  renderTrack('rank-round-track');
+  show('ranking');
+}
+
+// ── Submit ranking ─────────────────────────────────────────────────────
+function submitRanking() {
+  rankerAnswer = [...myOrder];
+  currentGuesserIdx = 0;
+  const guessers = players.filter((_,i)=>i!==round);
+  if(!guessers.length){ finishRound({}); return; }
+  myOrder=[...nouns];
+  showCoverGuesser();
+}
+
+// ── Cover: Guesser ─────────────────────────────────────────────────────
+function showCoverGuesser() {
+  const guessers = players.filter((_,i)=>i!==round);
+  const g = guessers[currentGuesserIdx];
+  const rankerName = players[round].name;
+  document.getElementById('cover-guess-title').textContent = `Pass to ${g.name}`;
+  document.getElementById('cover-guess-sub').textContent   = `Guess how ${rankerName} ranked the 5 nouns.`;
+  document.getElementById('cover-guess-btn').textContent   = `I'm ${g.name} — I'm Ready`;
+  document.getElementById('guess-ranker-name').textContent = rankerName;
+  show('cover-guesser');
+}
+
+function goGuessing() {
+  myOrder=[...nouns];
+  renderNounList('guess-list', myOrder);
+  renderTrack('guess-round-track');
+  show('guessing');
+}
+
+// ── Submit guess ───────────────────────────────────────────────────────
+function submitGuess() {
+  const guessers = players.filter((_,i)=>i!==round);
+  const g = guessers[currentGuesserIdx];
+  guesses[g.name] = [...myOrder];
+  currentGuesserIdx++;
+  if(currentGuesserIdx < guessers.length) {
+    myOrder=[...nouns];
+    showCoverGuesser();
+  } else {
+    // Score all guesses
+    const rs={};
+    Object.entries(guesses).forEach(([name,guess])=>{
+      rs[name]=scoreGuess(rankerAnswer,guess);
+    });
+    roundScores=rs;
+    Object.entries(rs).forEach(([name,pts])=>{ scores[name]=(scores[name]||0)+pts; });
+    finishRound(rs);
+  }
+}
+
+// ── Reveal ─────────────────────────────────────────────────────────────
+function finishRound() {
+  renderTrack('rev-round-track');
+  document.getElementById('rev-round-num').textContent   = round+1;
+  document.getElementById('rev-ranker-name').textContent = players[round].name;
+  document.getElementById('rev-scores-round').textContent = round+1;
+
+  // Correct ranking
+  document.getElementById('rev-correct').innerHTML = rankerAnswer.map((noun,i)=>`
+    <div class="rev-row">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);min-width:22px">${i+1}</div>
+      <div style="flex:1;font-weight:500">${noun}</div>
+    </div>`).join('');
+
+  // Guesses
+  const guessers = players.filter((_,i)=>i!==round);
+  document.getElementById('rev-guesses').innerHTML = guessers.map(p=>{
+    const guess = guesses[p.name]||[];
+    const pts   = roundScores[p.name]??0;
+    return `
+      <div style="margin-bottom:18px">
+        <div class="flex items-center gap8 mb8">
+          ${makeAvatar(p.name,28)}
+          <span style="font-weight:600;flex:1">${p.name}</span>
+          ${makeBadge(pts+'/5 pts','yellow')}
+        </div>
+        ${guess.map((noun,i)=>{
+          const ok = noun===rankerAnswer[i];
+          return `<div class="rev-row" style="padding:8px 12px;margin-bottom:5px">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--accent);min-width:20px">${i+1}</div>
+            <div style="flex:1;font-size:14px">${noun}</div>
+            <div style="width:9px;height:9px;border-radius:50%;background:${ok?'var(--green)':'var(--red)'};flex-shrink:0"></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }).join('');
+
+  // Scores
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('rev-scores').innerHTML = sorted.map(([name,score],i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i===0?'gold':''}">${i+1}</div>
+      ${makeAvatar(name)}
+      <span style="font-weight:500;flex:1">${name}</span>
+      <div class="lb-score">${score}</div>
+    </div>`).join('');
+
+  // Next button label
+  const isLast = (round+1) >= players.length;
+  document.getElementById('rev-next-btn').textContent = isLast ? 'See Final Results →' : 'Next Round →';
+
+  show('reveal');
+}
+
+// ── Next round ─────────────────────────────────────────────────────────
+function goNextRound() {
+  round++;
+  if(round >= players.length){ showFinal(); return; }
+  guesses={}; roundScores={}; currentGuesserIdx=0;
+  nouns=getNouns(); myOrder=[...nouns];
+  showCoverRanker();
+}
+
+// ── Final ──────────────────────────────────────────────────────────────
+function showFinal() {
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('final-lb').innerHTML = sorted.map(([name,score],i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i===0?'gold':''}">${i===0?'🏆':i+1}</div>
+      ${makeAvatar(name)}
+      <span style="font-weight:500;flex:1">${name}</span>
+      <div class="lb-score">${score}</div>
+    </div>`).join('');
+  show('final');
+  spawnConfetti();
+}
+
+function playAgain() {
+  // Same players, reset scores
+  Object.keys(scores).forEach(k=>scores[k]=0);
+  round=0; guesses={}; roundScores={}; currentGuesserIdx=0;
+  nouns=getNouns(); myOrder=[...nouns];
+  showCoverRanker();
+}
+
+function resetGame() {
+  players=[]; scores={}; round=0; nouns=[]; rankerAnswer=[];
+  guesses={}; roundScores={}; currentGuesserIdx=0; myOrder=[];
+  document.getElementById('player-list').innerHTML='';
+  document.getElementById('inp-name').value='';
+  document.getElementById('name-err').style.display='none';
+  updateStartBtn();
+  show('setup');
+}
+
+// ── Confetti ───────────────────────────────────────────────────────────
+function spawnConfetti() {
+  const colors=['#f5c842','#ff5c5c','#4ade80','#a78bfa','#60a5fa','#f97316'];
+  for(let i=0;i<28;i++){
+    const d=document.createElement('div');
+    d.className='confetti-dot';
+    d.style.left=Math.random()*100+'vw';
+    d.style.top='-10px';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay=(Math.random()*.8)+'s';
+    d.style.animationDuration=(1+Math.random()*.8)+'s';
+    d.style.width=d.style.height=(6+Math.random()*8)+'px';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 2400);
+  }
+}
+
+// ── Noun list (sortable, touch + mouse) ───────────────────────────────
+function renderNounList(containerId, initialOrder) {
+  const container = document.getElementById(containerId);
+  myOrder = [...initialOrder];
+  container.innerHTML='';
+  myOrder.forEach((noun,i)=>container.appendChild(makeNounCard(noun,i,containerId)));
+}
+
+function makeNounCard(noun, rank, containerId) {
+  const card = document.createElement('div');
+  card.className='noun-card';
+  card.dataset.noun=noun;
+  card.innerHTML=`
+    <div class="noun-rank">${rank+1}</div>
+    <div class="noun-text">${noun}</div>
+    <div class="drag-handle">⠿</div>`;
+
+  // ── Mouse drag ────────────────────────────────────────────────────
+  card.addEventListener('dragstart', e=>{
+    dragSrcIdx = getIdx(card);
+    card.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed='move';
+  });
+  card.addEventListener('dragover', e=>{
+    e.preventDefault();
+    clearDragTargets(containerId);
+    if(!card.classList.contains('is-dragging')) card.classList.add('drag-target');
+  });
+  card.addEventListener('dragleave', ()=>card.classList.remove('drag-target'));
+  card.addEventListener('drop', e=>{
+    e.preventDefault();
+    const container=document.getElementById(containerId);
+    const cards=[...container.children];
+    const dropIdx=cards.indexOf(card);
+    if(dragSrcIdx!==null&&dragSrcIdx!==dropIdx){
+      const src=cards[dragSrcIdx];
+      dropIdx>dragSrcIdx ? container.insertBefore(src,card.nextSibling) : container.insertBefore(src,card);
+      refreshRanks(container);
+      syncMyOrder(container);
+    }
+    clearDragTargets(containerId);
+  });
+  card.addEventListener('dragend', ()=>{
+    card.classList.remove('is-dragging');
+    clearDragTargets(containerId);
+    dragSrcIdx=null;
+  });
+  card.draggable=true;
+
+  // ── Touch drag ────────────────────────────────────────────────────
+  let touchActive=false;
+  card.addEventListener('touchstart', e=>{
+    touchActive=true;
+    dragSrcIdx=getIdx(card);
+    card.classList.add('is-dragging');
+    // Haptic via Vibration API
+    if(navigator.vibrate) navigator.vibrate(30);
+  }, {passive:true});
+
+  card.addEventListener('touchmove', e=>{
+    if(!touchActive) return;
+    e.preventDefault();
+    const container=document.getElementById(containerId);
+    const y=e.touches[0].clientY;
+    const cards=[...container.children];
+    let targetIdx=null;
+    cards.forEach((c,idx)=>{
+      if(c===card) return;
+      const r=c.getBoundingClientRect();
+      if(y>=r.top&&y<=r.bottom) targetIdx=idx;
+    });
+    if(targetIdx!==null){
+      clearDragTargets(containerId);
+      const currentIdx=getIdx(card);
+      if(targetIdx!==currentIdx){
+        const target=cards[targetIdx];
+        targetIdx>currentIdx ? container.insertBefore(card,target.nextSibling) : container.insertBefore(card,target);
+        refreshRanks(container);
+        syncMyOrder(container);
+        if(navigator.vibrate) navigator.vibrate(8);
+      }
+    }
+  }, {passive:false});
+
+  card.addEventListener('touchend', ()=>{
+    touchActive=false;
+    card.classList.remove('is-dragging');
+    clearDragTargets(containerId);
+    dragSrcIdx=null;
+  });
+
+  return card;
+}
+
+function getIdx(card) {
+  return [...card.parentNode.children].indexOf(card);
+}
+function clearDragTargets(containerId) {
+  document.getElementById(containerId)?.querySelectorAll('.drag-target').forEach(c=>c.classList.remove('drag-target'));
+}
+function refreshRanks(container) {
+  [...container.children].forEach((c,i)=>{ c.querySelector('.noun-rank').textContent=i+1; });
+}
+function syncMyOrder(container) {
+  myOrder=[...container.querySelectorAll('.noun-card')].map(c=>c.dataset.noun);
+}
+</script>
+</body>
+</html>
